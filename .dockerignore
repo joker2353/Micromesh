@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment files
+.env
+.env.local
+
+# Git
+.git/
+.gitignore
+
+# Documentation
+*.md
+docs/
+
+# Tests
+test*.py
+*_test.py
+app/tests/
+
+# Firebase credentials (never in Docker image)
+*firebase*.json
+*adminsdk*.json
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Logs
+*.log
+logs/
+
+# Qdrant data
+qdrant_data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Scripts
+*.ps1
+*.sh
+start_*.ps1
+

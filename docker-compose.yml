@@ -1,0 +1,73 @@
+# MicroMesh Docker Compose Configuration
+# Phase 4: One-command reproducible deployment
+#
+# Usage:
+#   docker compose up --build
+#
+# Prerequisites:
+#   - Set HF_API_TOKEN in .env file or environment
+#   - Docker and Docker Compose installed
+
+version: '3.8'
+
+services:
+  # Qdrant Vector Database
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: micromesh-qdrant
+    ports:
+      - "6333:6333"  # REST API
+      - "6334:6334"  # gRPC API
+    volumes:
+      - qdrant_data:/qdrant/storage
+    networks:
+      - micromesh-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  # MicroMesh Retrieval Service
+  retriever:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: micromesh-retriever
+    ports:
+      - "8000:8000"
+    environment:
+      # Hugging Face API Token (REQUIRED)
+      - HF_API_TOKEN=${HF_API_TOKEN:?HF_API_TOKEN is required. Set it in .env file or environment}
+      
+      # Qdrant Configuration
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+      
+      # Optional Configuration
+      - DEBUG=${DEBUG:-False}
+      - DEFAULT_TOP_K=${DEFAULT_TOP_K:-10}
+      - MAX_TOP_K=${MAX_TOP_K:-100}
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    networks:
+      - micromesh-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
+networks:
+  micromesh-network:
+    driver: bridge
+
+volumes:
+  qdrant_data:
+    driver: local
+
